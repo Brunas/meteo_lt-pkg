@@ -1,3 +1,18 @@
+## Release 0.7.4
+
+Date: `2026-12-04`
+
+### Maintenance
+
+- **Switched to [Ruff](https://github.com/astral-sh/ruff) for linting and formatting**, replacing `black`, `flake8` and `pyflakes`
+  - Ruff configuration lives in `pyproject.toml` (line length 120, rules `E`, `F`, `I`, `B`, `UP`)
+  - CI now runs `ruff check` and `ruff format --check`
+  - Codebase reformatted, imports sorted, and type hints modernised (`Optional[X]` → `X | None`, `List`/`Dict` → `list`/`dict`); no behaviour changes
+- README shields updated: added Ruff and Buy Me A Coffee shields, removed the Black badge
+- Tests that call the live `api.meteo.lt` API are now marked `network`; CI runs them in a separate non-blocking step so API outages don't fail the build
+- Fixed `test_enrich_forecast_timestamps_with_matching_warnings` failing once its hard-coded forecast time was in the past
+- Bumped `actions/checkout` to `7.0.1`, `actions/setup-python` to `7.0.0` and `pypa/gh-action-pypi-publish` to `1.14.2`
+
 ## Release 0.7.3
 
 Date: `2026-07-12`
