@@ -2,6 +2,7 @@
 
 # pylint: disable=redefined-outer-name, protected-access
 
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 import pytest
@@ -548,8 +549,13 @@ def test_enrich_forecast_initializes_warnings_attribute(client):
 def test_enrich_forecast_timestamps_with_matching_warnings(client):
     """Test that warnings are added to forecast_timestamps when they match"""
     processor = WarningsProcessor(client)
-    forecast = create_forecast(timestamp_datetime="2026-09-30T15:00:00+00:00", with_current=False)
-    warning = create_warning(start_time="2026-09-30T12:00:00Z", end_time="2026-09-30T18:00:00Z")
+    # Forecast drops timestamps older than the current hour, so use a time relative to now
+    timestamp = (datetime.now(timezone.utc) + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
+    forecast = create_forecast(timestamp_datetime=timestamp.isoformat(), with_current=False)
+    warning = create_warning(
+        start_time=(timestamp - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        end_time=(timestamp + timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    )
 
     processor.enrich_forecast_with_warnings(forecast, [warning])
 
