@@ -15,7 +15,7 @@ Pull requests are the best way to propose changes to the codebase.
 
 1. Fork the repo and create your branch from `main`.
 2. If you've changed something, update the documentation.
-3. Make sure your code lints (using black).
+3. Make sure your code lints and is formatted (`ruff check .` and `ruff format .`).
 4. Issue that pull request!
 
 ## Any contributions you make will be under the MIT Software License
@@ -43,7 +43,7 @@ People *love* thorough bug reports. I'm not even kidding.
 
 ## Use a Consistent Coding Style
 
-Use [black](https://github.com/ambv/black) to make sure the code follows the style.
+Use [ruff](https://github.com/astral-sh/ruff) to make sure the code follows the style: `ruff format .` formats the code and `ruff check --fix .` fixes lint issues.
 
 ## License
 

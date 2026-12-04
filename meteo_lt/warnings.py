@@ -1,8 +1,8 @@
 """Unified warnings processor for handling weather and hydrological warning-related logic"""
 
 import re
-from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Literal, Optional
+from datetime import UTC, datetime, timedelta
+from typing import Any, Literal
 
 from .client import MeteoLtClient
 from .const import COUNTY_MUNICIPALITIES, WARNINGS_URL
@@ -18,15 +18,15 @@ class WarningsProcessor:
     def __init__(self, client: MeteoLtClient):
         self.client = client
 
-    async def get_weather_warnings(self, administrative_division: str = None) -> List[MeteoWarning]:
+    async def get_weather_warnings(self, administrative_division: str = None) -> list[MeteoWarning]:
         """Fetches weather warnings from meteo.lt JSON API"""
         return await self._get_warnings_by_category("weather", administrative_division)
 
-    async def get_hydro_warnings(self, administrative_division: str = None) -> List[MeteoWarning]:
+    async def get_hydro_warnings(self, administrative_division: str = None) -> list[MeteoWarning]:
         """Fetches hydrological warnings from meteo.lt JSON API"""
         return await self._get_warnings_by_category("hydro", administrative_division)
 
-    async def get_all_warnings(self, administrative_division: str = None) -> List[MeteoWarning]:
+    async def get_all_warnings(self, administrative_division: str = None) -> list[MeteoWarning]:
         """Fetches both weather and hydrological warnings from meteo.lt JSON API"""
         warnings_data = await self.client.fetch_warnings(WARNINGS_URL)
         weather_warnings = self._parse_warnings_data(warnings_data, "weather")
@@ -41,7 +41,7 @@ class WarningsProcessor:
 
     async def _get_warnings_by_category(
         self, category: WarningCategory, administrative_division: str = None
-    ) -> List[MeteoWarning]:
+    ) -> list[MeteoWarning]:
         """Internal method to get warnings filtered by category"""
         warnings_data = await self.client.fetch_warnings(WARNINGS_URL)
         warnings = self._parse_warnings_data(warnings_data, category)
@@ -53,8 +53,8 @@ class WarningsProcessor:
         return warnings
 
     def _parse_warnings_data(
-        self, warnings_data: Optional[Dict[str, Any]], category: WarningCategory
-    ) -> List[MeteoWarning]:
+        self, warnings_data: dict[str, Any] | None, category: WarningCategory
+    ) -> list[MeteoWarning]:
         """Parse raw warnings data into MeteoWarning objects filtered by category"""
         warnings = []
 
@@ -93,7 +93,7 @@ class WarningsProcessor:
             return phenomenon_category not in hydro_categories
 
     def _create_warning_from_alert(
-        self, alert: Dict[str, Any], area: Dict[str, Any], category: WarningCategory
+        self, alert: dict[str, Any], area: dict[str, Any], category: WarningCategory
     ) -> MeteoWarning:
         """Create a MeteoWarning from alert data"""
         administrative_division = area.get("name", "Unknown")
@@ -136,7 +136,7 @@ class WarningsProcessor:
 
         return False
 
-    def enrich_forecast_with_warnings(self, forecast: Forecast, warnings: List[MeteoWarning]) -> None:
+    def enrich_forecast_with_warnings(self, forecast: Forecast, warnings: list[MeteoWarning]) -> None:
         """Enrich forecast timestamps with relevant warnings"""
         if not warnings:
             return
@@ -155,10 +155,10 @@ class WarningsProcessor:
             applicable_warnings = self._get_warnings_for_timestamp(forecast.current_conditions.datetime, warnings)
             forecast.current_conditions.warnings.extend(applicable_warnings)
 
-    def _get_warnings_for_timestamp(self, timestamp_str: str, warnings: List[MeteoWarning]) -> List[MeteoWarning]:
+    def _get_warnings_for_timestamp(self, timestamp_str: str, warnings: list[MeteoWarning]) -> list[MeteoWarning]:
         """Get warnings that are active for a specific timestamp"""
         try:
-            timestamp = datetime.fromisoformat(timestamp_str).astimezone(timezone.utc)
+            timestamp = datetime.fromisoformat(timestamp_str).astimezone(UTC)
         except (ValueError, AttributeError):
             return []
 
@@ -170,8 +170,8 @@ class WarningsProcessor:
 
         for warning in warnings:
             try:
-                start_time = datetime.fromisoformat(warning.start_time).astimezone(timezone.utc)
-                end_time = datetime.fromisoformat(warning.end_time).astimezone(timezone.utc)
+                start_time = datetime.fromisoformat(warning.start_time).astimezone(UTC)
+                end_time = datetime.fromisoformat(warning.end_time).astimezone(UTC)
             except (ValueError, AttributeError, TypeError):
                 continue
 

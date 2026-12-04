@@ -1,7 +1,5 @@
 """Main API class script"""
 
-from typing import List, Optional
-
 from .client import MeteoLtClient
 from .models import (
     Forecast,
@@ -29,9 +27,9 @@ class MeteoLtAPI:
 
     async def __aexit__(
         self,
-        exc_type: Optional[type],
-        exc_val: Optional[Exception],
-        exc_tb: Optional[object],
+        exc_type: type | None,
+        exc_val: Exception | None,
+        exc_tb: object | None,
     ) -> None:
         """Async context manager exit"""
         await self.client.__aexit__(exc_type, exc_val, exc_tb)
@@ -44,7 +42,7 @@ class MeteoLtAPI:
         """Gets all places from API"""
         self.places = await self.client.fetch_places()
 
-    async def get_nearest_place(self, latitude: float, longitude: float) -> Optional[Place]:
+    async def get_nearest_place(self, latitude: float, longitude: float) -> Place | None:
         """Finds nearest place using provided coordinates"""
         if not self.places:
             await self.fetch_places()
@@ -52,9 +50,9 @@ class MeteoLtAPI:
 
     async def get_forecast_with_warnings(
         self,
-        latitude: Optional[float] = None,
-        longitude: Optional[float] = None,
-        place_code: Optional[str] = None,
+        latitude: float | None = None,
+        longitude: float | None = None,
+        place_code: str | None = None,
     ) -> Forecast:
         """Get forecast with all warnings (weather and hydrological) for a location"""
         if place_code is None:
@@ -74,15 +72,15 @@ class MeteoLtAPI:
 
         return forecast
 
-    async def get_weather_warnings(self, administrative_division: str = None) -> List[MeteoWarning]:
+    async def get_weather_warnings(self, administrative_division: str = None) -> list[MeteoWarning]:
         """Fetches weather warnings from meteo.lt JSON API"""
         return await self.warnings_processor.get_weather_warnings(administrative_division)
 
-    async def get_hydro_warnings(self, administrative_division: str = None) -> List[MeteoWarning]:
+    async def get_hydro_warnings(self, administrative_division: str = None) -> list[MeteoWarning]:
         """Fetches hydrological warnings from meteo.lt JSON API"""
         return await self.warnings_processor.get_hydro_warnings(administrative_division)
 
-    async def get_all_warnings(self, administrative_division: str = None) -> List[MeteoWarning]:
+    async def get_all_warnings(self, administrative_division: str = None) -> list[MeteoWarning]:
         """Fetches both weather and hydrological warnings from meteo.lt JSON API"""
         return await self.warnings_processor.get_all_warnings(administrative_division)
 
@@ -96,11 +94,11 @@ class MeteoLtAPI:
         if all_warnings:
             self.warnings_processor.enrich_forecast_with_warnings(forecast, all_warnings)
 
-    async def fetch_hydro_stations(self) -> List[HydroStation]:
+    async def fetch_hydro_stations(self) -> list[HydroStation]:
         """Get list of all hydrological stations"""
         return await self.client.fetch_hydro_stations()
 
-    async def get_nearest_hydro_station(self, latitude: float, longitude: float) -> Optional[HydroStation]:
+    async def get_nearest_hydro_station(self, latitude: float, longitude: float) -> HydroStation | None:
         """Find the nearest hydrological station to given coordinates"""
         stations = await self.fetch_hydro_stations()
         if not stations:

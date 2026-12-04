@@ -2,11 +2,10 @@
 
 # pylint: disable=redefined-outer-name, protected-access
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 import pytest
-
 from meteo_lt import MeteoWarning
 from meteo_lt.client import MeteoLtClient
 from meteo_lt.models import Coordinates, Forecast, ForecastTimestamp, Place
@@ -550,7 +549,7 @@ def test_enrich_forecast_timestamps_with_matching_warnings(client):
     """Test that warnings are added to forecast_timestamps when they match"""
     processor = WarningsProcessor(client)
     # Forecast drops timestamps older than the current hour, so use a time relative to now
-    timestamp = (datetime.now(timezone.utc) + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
+    timestamp = (datetime.now(UTC) + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
     forecast = create_forecast(timestamp_datetime=timestamp.isoformat(), with_current=False)
     warning = create_warning(
         start_time=(timestamp - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ"),
