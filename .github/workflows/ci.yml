@@ -43,4 +43,10 @@ jobs:
 
       - name: Test with pytest
         run: |
-          pytest --cov=meteo_lt tests
+          pytest --cov=meteo_lt -m "not network" tests
+
+      - name: Test against live API
+        # Hits api.meteo.lt; outages or slow responses should not fail the build
+        continue-on-error: true
+        run: |
+          pytest -m network tests

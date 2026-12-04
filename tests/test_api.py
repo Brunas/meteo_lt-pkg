@@ -62,7 +62,8 @@ def mock_forecast(mock_place, mock_timestamp):
     )
 
 
-# Tests - Live API Tests (These hit real API)
+# Tests - Live API Tests (These hit real API, marked `network`)
+@pytest.mark.network
 @pytest.mark.asyncio
 async def test_get_nearest_place():
     """Test nearest place"""
@@ -77,6 +78,7 @@ async def test_get_nearest_place():
         assert nearest_place.counties == ["Kauno apskritis"]
 
 
+@pytest.mark.network
 @pytest.mark.asyncio
 async def test_get_forecast():
     """Test get forecast"""
@@ -119,6 +121,7 @@ async def test_session_injection():
     assert api.places[0].code == "test"
 
 
+@pytest.mark.network
 @pytest.mark.asyncio
 async def test_context_manager():
     """Test async context manager"""
