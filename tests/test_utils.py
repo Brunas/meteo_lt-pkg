@@ -1,7 +1,6 @@
 """Tests for utility functions"""
 
 import pytest
-
 from meteo_lt.utils import haversine, normalize_administrative_division
 
 

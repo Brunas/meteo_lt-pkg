@@ -1,24 +1,24 @@
 """MeteoLt API client for external API calls"""
 
 import json
-from typing import List, Optional, Dict, Any
+from typing import Any
 
 import aiohttp
 
+from .const import BASE_URL, ENCODING, TIMEOUT
 from .models import (
-    Place,
     Forecast,
-    HydroStation,
-    HydroObservationData,
     HydroObservation,
+    HydroObservationData,
+    HydroStation,
+    Place,
 )
-from .const import BASE_URL, TIMEOUT, ENCODING
 
 
 class MeteoLtClient:
     """Client for external API calls to meteo.lt"""
 
-    def __init__(self, session: Optional[aiohttp.ClientSession] = None):
+    def __init__(self, session: aiohttp.ClientSession | None = None):
         self._session = session
         self._owns_session = session is None
 
@@ -33,9 +33,9 @@ class MeteoLtClient:
 
     async def __aexit__(
         self,
-        exc_type: Optional[type],
-        exc_val: Optional[Exception],
-        exc_tb: Optional[Any],
+        exc_type: type | None,
+        exc_val: Exception | None,
+        exc_tb: Any | None,
     ) -> None:
         """Async context manager exit"""
         await self.close()
@@ -55,7 +55,7 @@ class MeteoLtClient:
             )
         return self._session
 
-    async def fetch_places(self) -> List[Place]:
+    async def fetch_places(self) -> list[Place]:
         """Gets all places from API"""
         session = await self._get_session()
         async with session.get(f"{BASE_URL}/places", timeout=aiohttp.ClientTimeout(total=TIMEOUT)) as response:
@@ -76,7 +76,7 @@ class MeteoLtClient:
             response_json = await response.json()
             return Forecast.from_dict(response_json)
 
-    async def fetch_warnings(self, warnings_url: str) -> Dict[str, Any]:
+    async def fetch_warnings(self, warnings_url: str) -> dict[str, Any]:
         """Fetches raw warnings data from meteo.lt JSON API"""
         session = await self._get_session()
 
@@ -96,7 +96,7 @@ class MeteoLtClient:
             text_data = await response.text()
             return json.loads(text_data)
 
-    async def fetch_hydro_stations(self) -> List[HydroStation]:
+    async def fetch_hydro_stations(self) -> list[HydroStation]:
         """Get list of all hydrological stations."""
         session = await self._get_session()
         async with session.get(f"{BASE_URL}/hydro-stations", timeout=aiohttp.ClientTimeout(total=TIMEOUT)) as resp:

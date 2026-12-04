@@ -6,7 +6,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
 import pytest
-
 from meteo_lt.api import MeteoLtAPI
 from meteo_lt.const import BASE_URL, TIMEOUT
 from meteo_lt.models import (

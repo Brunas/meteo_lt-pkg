@@ -3,12 +3,11 @@
 # pylint: disable=redefined-outer-name
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
 import pytest
-
 from meteo_lt.client import MeteoLtClient
 from meteo_lt.const import TIMEOUT, WARNINGS_URL
 
@@ -22,7 +21,7 @@ def client():
 @pytest.fixture
 def tomorrow_date():
     """Get tomorrow's date string"""
-    return (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
+    return (datetime.now(UTC) + timedelta(days=1)).strftime("%Y-%m-%d")
 
 
 # Tests - Places
@@ -102,7 +101,7 @@ async def test_fetch_forecast(client, tomorrow_date):
 @pytest.mark.asyncio
 async def test_fetch_weather_warnings(client, tomorrow_date):
     """Test fetching weather warnings from API"""
-    file_date = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y%m%d")
+    file_date = (datetime.now(UTC) + timedelta(days=1)).strftime("%Y%m%d")
     mock_file_list = [f"https://www.meteo.lt/meteo_jobs/pavojingi_met_reisk_ibl/{file_date}120000-00000001"]
 
     mock_warnings_data = {

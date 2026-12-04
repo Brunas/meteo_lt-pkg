@@ -13,7 +13,6 @@
         "ms-python.python",
         "ms-python.vscode-pylance",
         "ms-toolsai.jupyter",
-        "ms-python.black-formatter",
         "ms-python.autopep8",
         "ms-vscode.remote-containers",
         "charliermarsh.ruff",
@@ -21,13 +20,14 @@
         "kevinrose.vsc-python-indent",
         "keesschollaart.vscode-home-assistant",
         "donjayamanne.githistory",
-        "mhutchie.git-graph",
-        "mikoz.black-py"
+        "mhutchie.git-graph"
       ],
       "settings": {
         "terminal.integrated.shell.linux": "/bin/bash",
         "python.pythonPath": "/usr/local/bin/python",
-        "python.formatting.provider": "black",
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        },
         "editor.formatOnPaste": false,
         "editor.formatOnSave": true,
         "editor.formatOnType": true,

@@ -1,8 +1,8 @@
 """Models script"""
 
 from dataclasses import dataclass, field, fields
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Type
+from datetime import UTC, datetime
+from typing import Any
 
 from .const import COUNTY_MUNICIPALITIES
 from .utils import haversine, normalize_administrative_division
@@ -41,7 +41,7 @@ class Place(LocationBase):
 
     administrative_division: str = field(metadata={"json_key": "administrativeDivision"})
     country_code: str = field(metadata={"json_key": "countryCode"})
-    counties: List[str] = field(init=False)
+    counties: list[str] = field(init=False)
 
     def __post_init__(self):
         self.counties = []
@@ -52,7 +52,7 @@ class Place(LocationBase):
                 self.counties.append(county)
 
 
-def find_nearest_location(latitude: float, longitude: float, locations: List[LocationBase]) -> LocationBase:
+def find_nearest_location(latitude: float, longitude: float, locations: list[LocationBase]) -> LocationBase:
     """Find the nearest location from a list of locations based on the given latitude and longitude."""
     nearest_location = None
     min_distance = float("inf")
@@ -76,26 +76,26 @@ class MeteoWarning:
     administrative_division: str
     warning_type: str
     severity: str
-    headline: Optional[Dict[str, str]] = None  # {"lt": "...", "en": "..."}
-    description: Optional[Dict[str, str]] = None  # {"lt": "...", "en": "..."}
-    instruction: Optional[Dict[str, str]] = None  # {"lt": "...", "en": "..."}
+    headline: dict[str, str] | None = None  # {"lt": "...", "en": "..."}
+    description: dict[str, str] | None = None  # {"lt": "...", "en": "..."}
+    instruction: dict[str, str] | None = None  # {"lt": "...", "en": "..."}
     category: str = "weather"  # "weather" or "hydro"
-    start_time: Optional[str] = None
-    end_time: Optional[str] = None
+    start_time: str | None = None
+    end_time: str | None = None
 
-    def get_headline(self, language: str = "en") -> Optional[str]:
+    def get_headline(self, language: str = "en") -> str | None:
         """Get headline in specified language, fallback to English if not available"""
         if not self.headline:
             return None
         return self.headline.get(language) or self.headline.get("en")
 
-    def get_description(self, language: str = "en") -> Optional[str]:
+    def get_description(self, language: str = "en") -> str | None:
         """Get description in specified language, fallback to English if not available"""
         if not self.description:
             return None
         return self.description.get(language) or self.description.get("en")
 
-    def get_instruction(self, language: str = "en") -> Optional[str]:
+    def get_instruction(self, language: str = "en") -> str | None:
         """Get instruction in specified language, fallback to English if not available"""
         if not self.instruction:
             return None
@@ -113,10 +113,10 @@ class HydroStation(LocationBase):
 class HydroObservation:
     """Single hydrological observation."""
 
-    observation_datetime: Optional[str] = field(default=None, metadata={"json_key": "observationTimeUtc"})
-    water_level: Optional[float] = field(default=None, metadata={"json_key": "waterLevel"})  # cm
-    water_temperature: Optional[float] = field(default=None, metadata={"json_key": "waterTemperature"})  # °C
-    water_discharge: Optional[float] = field(default=None, metadata={"json_key": "waterDischarge"})  # m3/s
+    observation_datetime: str | None = field(default=None, metadata={"json_key": "observationTimeUtc"})
+    water_level: float | None = field(default=None, metadata={"json_key": "waterLevel"})  # cm
+    water_temperature: float | None = field(default=None, metadata={"json_key": "waterTemperature"})  # °C
+    water_discharge: float | None = field(default=None, metadata={"json_key": "waterDischarge"})  # m3/s
 
 
 @dataclass
@@ -124,8 +124,8 @@ class HydroObservationData:
     """Observation data response."""
 
     station: HydroStation
-    observations_data_range: Optional[dict] = field(default=None, metadata={"json_key": "observationsDataRange"})
-    observations: List[HydroObservation] = field(default_factory=list)
+    observations_data_range: dict | None = field(default=None, metadata={"json_key": "observationsDataRange"})
+    observations: list[HydroObservation] = field(default_factory=list)
 
 
 @dataclass
@@ -143,7 +143,7 @@ class ForecastTimestamp:
     pressure: float = field(metadata={"json_key": "seaLevelPressure"})
     humidity: float = field(metadata={"json_key": "relativeHumidity"})
     precipitation: float = field(metadata={"json_key": "totalPrecipitation"})
-    warnings: List[MeteoWarning] = field(default_factory=list, init=False)
+    warnings: list[MeteoWarning] = field(default_factory=list, init=False)
 
 
 @dataclass
@@ -153,18 +153,16 @@ class Forecast:
     place: Place
     forecast_created: str = field(metadata={"json_key": "forecastCreationTimeUtc"})
     current_conditions: ForecastTimestamp
-    forecast_timestamps: List[ForecastTimestamp] = field(metadata={"json_key": "forecastTimestamps"})
+    forecast_timestamps: list[ForecastTimestamp] = field(metadata={"json_key": "forecastTimestamps"})
 
     def __post_init__(self):
         """Post-initialization processing."""
 
-        current_hour = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+        current_hour = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
         # Current conditions are equal to current hour record
         for forecast in self.forecast_timestamps:
             if (
-                datetime.fromisoformat(forecast.datetime)
-                .astimezone(timezone.utc)
-                .replace(minute=0, second=0, microsecond=0)
+                datetime.fromisoformat(forecast.datetime).astimezone(UTC).replace(minute=0, second=0, microsecond=0)
             ) == current_hour:
                 self.current_conditions = forecast
                 break
@@ -173,18 +171,14 @@ class Forecast:
         self.forecast_timestamps = [
             forecast
             for forecast in self.forecast_timestamps
-            if (
-                datetime.fromisoformat(forecast.datetime)
-                .astimezone(timezone.utc)
-                .replace(minute=0, second=0, microsecond=0)
-            )
+            if (datetime.fromisoformat(forecast.datetime).astimezone(UTC).replace(minute=0, second=0, microsecond=0))
             > current_hour
         ]
 
 
-def from_dict(cls: Type, data: Dict[str, Any]) -> Any:
+def from_dict(cls: type, data: dict[str, Any]) -> Any:
     """Utility function to convert a dictionary to a dataclass instance."""
-    init_args: Dict[str, Any] = {}
+    init_args: dict[str, Any] = {}
     for f in fields(cls):
         if not f.init:
             continue  # Skip fields that are not part of the constructor
@@ -199,7 +193,7 @@ def from_dict(cls: Type, data: Dict[str, Any]) -> Any:
             value = [from_dict(f.type.__args__[0], item) for item in value]
         elif f.name in ("datetime", "forecast_created", "observation_datetime") and value:
             # Convert datetime to ISO 8601 format
-            dt = datetime.strptime(value, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+            dt = datetime.strptime(value, "%Y-%m-%d %H:%M:%S").replace(tzinfo=UTC)
             value = dt.isoformat()
 
         init_args[f.name] = value

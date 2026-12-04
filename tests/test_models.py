@@ -3,7 +3,6 @@
 from datetime import datetime, timedelta
 
 import pytest
-
 from meteo_lt.models import (
     Coordinates,
     Forecast,
